@@ -3,8 +3,15 @@ import { NextResponse } from "next/server";
 
 const ADMIN_ROLES = new Set(["SUPER_ADMIN", "ADMIN"]);
 
+const publicRoutes = new Set(["/"]);
+
 export default auth((req) => {
   const { pathname } = req.nextUrl;
+
+  // Make the root route and public routes explicitly public
+  if (publicRoutes.has(pathname)) {
+    return NextResponse.next();
+  }
 
   if (pathname.startsWith("/admin")) {
     const session = req.auth;
@@ -25,5 +32,5 @@ export default auth((req) => {
 });
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"],
 };
