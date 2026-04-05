@@ -1,0 +1,99 @@
+/* AB Studio — tokens from legacy css/main.css + css/admin.css (pixel-aligned migration) */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --primary-color: #6c5ce7;
+  --secondary-color: #a29bfe;
+  --dark-color: #2d3436;
+  --light-bg: #f9f9f9;
+  --success-color: #00b894;
+  --warning-color: #fdcb6e;
+  --danger-color: #d63031;
+  --muted-foreground: #636e72;
+
+  --pricing-blue: #2196f3;
+  --pricing-purple: #9c27b0;
+  --pricing-orange: #ff5722;
+  --pricing-green: #4caf50;
+
+  --glass-bg: rgba(255, 255, 255, 0.7);
+  --glass-border: rgba(255, 255, 255, 0.3);
+  --glass-shadow: 0 8px 32px rgba(108, 92, 231, 0.15);
+
+  --grid-color: rgba(108, 92, 231, 0.03);
+  --sidebar-width: 260px;
+  --header-height: 70px;
+
+  /* Aliases for Tailwind arbitrary usage */
+  --color-primary: var(--primary-color);
+  --color-secondary: var(--secondary-color);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Base: admin.css — solid light background (no grid). Marketing uses `.bg-grid` (main.css body). */
+  body {
+    @apply font-sans text-dark antialiased;
+    background-color: var(--light-bg);
+    color: var(--dark-color);
+    line-height: 1.6;
+  }
+}
+
+/* main.css — subtle grid on public/marketing pages only */
+.bg-grid {
+  background-image: linear-gradient(var(--grid-color) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+  background-size: 40px 40px;
+  background-attachment: fixed;
+}
+
+@keyframes fade-in-page {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes admin-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes spin-legacy {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes shake-legacy {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-5px);
+  }
+  75% {
+    transform: translateX(5px);
+  }
+}
+
+.animate-shake-error {
+  animation: shake-legacy 0.4s ease;
+}

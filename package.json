@@ -1,0 +1,25 @@
+{
+  "name": "legacy-migration",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "workers"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=@legacy/web",
+    "build": "npm run build --workspace=@legacy/web",
+    "start": "npm run start --workspace=@legacy/web",
+    "lint": "npm run lint --workspace=@legacy/web",
+    "db:generate": "npm run db:generate --workspace=@legacy/database",
+    "db:migrate": "npm run db:migrate --workspace=@legacy/database",
+    "db:push": "npm run db:push --workspace=@legacy/database",
+    "db:seed": "npm run db:seed --workspace=@legacy/database",
+    "worker": "npm run start --workspace=@legacy/worker",
+    "docker:db": "docker compose -f docker/docker-compose.yml up -d",
+    "docker:db:down": "docker compose -f docker/docker-compose.yml down"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
