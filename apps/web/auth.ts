@@ -1,7 +1,6 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
-import type { NextAuthConfig } from "next-auth";
-import type { Role } from "@legacy/database";
+import authConfig from "@/auth.config";
 import { z } from "zod";
 
 const credentialsSchema = z.object({
@@ -9,7 +8,8 @@ const credentialsSchema = z.object({
   password: z.string().min(1),
 });
 
-const authConfig: NextAuthConfig = {
+export const { handlers, auth, signIn, signOut } = NextAuth({
+  ...authConfig,
   providers: [
     Credentials({
       name: "credentials",
@@ -22,7 +22,6 @@ const authConfig: NextAuthConfig = {
         if (!parsed.success) return null;
 
         const { prisma } = await import("@legacy/database");
-
         const user = await prisma.user.findUnique({
           where: { email: parsed.data.email.toLowerCase() },
         });
@@ -42,27 +41,4 @@ const authConfig: NextAuthConfig = {
       },
     }),
   ],
-  session: { strategy: "jwt", maxAge: 60 * 60 * 24 * 7 },
-  pages: {
-    signIn: "/login",
-  },
-  callbacks: {
-    async jwt({ token, user }) {
-      if (user && "role" in user && user.role) {
-        token.role = user.role as Role;
-        token.sub = user.id;
-      }
-      return token;
-    },
-    async session({ session, token }) {
-      if (session.user) {
-        session.user.id = token.sub ?? "";
-        session.user.role = (token.role as Role) ?? "CLIENT";
-      }
-      return session;
-    },
-  },
-  trustHost: true,
-};
-
-export const { handlers, auth, signIn, signOut } = NextAuth(authConfig);
+});

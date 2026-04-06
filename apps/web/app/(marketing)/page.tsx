@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export default async function HomePage({
+export default async function LandingPage({
   searchParams,
 }: {
   searchParams: Promise<{ error?: string }>;
@@ -17,7 +17,7 @@ export default async function HomePage({
         <div>
           <h1 className="text-3xl font-semibold tracking-tight text-dark">AB Studio</h1>
           <p className="mt-2 text-muted">
-            Next.js migration — public pages will match legacy `index.php` layout and animations.
+            Next.js migration — public pages match the legacy brand while admin remains protected.
           </p>
         </div>
         <ul className="flex flex-wrap gap-4 text-sm font-semibold">

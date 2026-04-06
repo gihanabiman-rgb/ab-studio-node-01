@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "npm run dev --workspace=@legacy/web",
     "build": "npm run build --workspace=@legacy/web",
+    "vercel-build": "npm run build --workspace=@legacy/web",
     "start": "npm run start --workspace=@legacy/web",
     "lint": "npm run lint --workspace=@legacy/web",
     "db:generate": "npm run db:generate --workspace=@legacy/database",
