@@ -1,0 +1,10 @@
+[
+  { "name": "Logo & Branding", "base_price": 2500, "image_url": "https://images.unsplash.com/photo-1626785774573-4b799315345d?w=500&format=webp", "updated_at": "" },
+  { "name": "Social Media Posts", "base_price": 1000, "image_url": "https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=500&format=webp", "updated_at": "" },
+  { "name": "Flyers & Brochures", "base_price": 1500, "image_url": "https://images.unsplash.com/photo-1586717791821-3f44a563dc4c?w=500&format=webp", "updated_at": "" },
+  { "name": "Cover Pages", "base_price": 1000, "image_url": "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=500&format=webp", "updated_at": "" },
+  { "name": "Web Design", "base_price": 15000, "image_url": "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=500&format=webp", "updated_at": "" },
+  { "name": "Business Cards", "base_price": 800, "image_url": "https://images.unsplash.com/photo-1589829085413-56de8ae18c73?w=500&format=webp", "updated_at": "" },
+  { "name": "Banner Design", "base_price": 1200, "image_url": "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=500&format=webp", "updated_at": "" },
+  { "name": "Menu Design", "base_price": 2000, "image_url": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=500&format=webp", "updated_at": "" }
+]

@@ -1,4 +1,5 @@
 /**
+ * 
  * AB Studio - Admin Dashboard JavaScript
  * 
  * This file contains the JavaScript functionality for the admin dashboard.
@@ -14,6 +15,7 @@ let ordersData = [];
 let usersData = [];
 let paymentsData = [];
 let portfolioData = [];
+let serviceSettingsData = [];
 
 // ==========================================
 // INITIALIZATION
@@ -423,6 +425,7 @@ function loadDashboardData() {
     showSkeletonLoader('paymentsContent', 5);
     showSkeletonLoader('usersContent', 5);
     showSkeletonLoader('portfolioContent', 4);
+    showSkeletonLoader('serviceSettingsContent', 4);
     
     loadStats();
     loadRecentOrders();
@@ -430,6 +433,7 @@ function loadDashboardData() {
     loadPayments();
     loadUsers();
     loadPortfolio();
+    loadServiceSettings();
 }
 
 function loadStats() {
@@ -476,11 +480,13 @@ function loadStatsFromFirebase() {
                 totalOrdersEl.textContent = snapshot.size;
             }
             
-            // Calculate total revenue
+            // Calculate total revenue from completed orders only
             let totalRevenue = 0;
             snapshot.forEach((doc) => {
                 const order = doc.data();
-                totalRevenue += parseFloat(order.price) || 0;
+                if (order.status === 'Completed') {
+                    totalRevenue += parseFloat(order.price) || 0;
+                }
             });
             
             const totalRevenueEl = document.getElementById('totalRevenue');
@@ -938,6 +944,88 @@ function viewPortfolioItem(portfolioId) {
 }
 
 // ==========================================
+// SERVICE SETTINGS MANAGEMENT
+// ==========================================
+function loadServiceSettings() {
+    const container = document.getElementById('serviceSettingsContent');
+    if (!container) return;
+
+    fetch('api/get-service-settings.php')
+        .then(response => response.json())
+        .then(data => {
+            if (!data.success || !Array.isArray(data.data)) {
+                container.innerHTML = '<p class="error">Failed to load service settings.</p>';
+                return;
+            }
+
+            serviceSettingsData = data.data;
+            renderServiceSettings();
+        })
+        .catch((error) => {
+            console.error('Error loading service settings:', error);
+            container.innerHTML = '<p class="error">Error loading service settings.</p>';
+        });
+}
+
+function renderServiceSettings() {
+    const container = document.getElementById('serviceSettingsContent');
+    if (!container) return;
+
+    if (!serviceSettingsData.length) {
+        container.innerHTML = '<p>No service settings found.</p>';
+        return;
+    }
+
+    container.innerHTML = `
+        <div class="service-settings-grid">
+            ${serviceSettingsData.map((service, idx) => `
+                <div class="service-setting-row">
+                    <h4>${service.name || 'Service'}</h4>
+                    <input type="number" min="0" step="1" data-key="base_price" data-index="${idx}" value="${Number(service.base_price || 0)}" placeholder="Base price">
+                    <input type="text" data-key="image_url" data-index="${idx}" value="${service.image_url || ''}" placeholder="Image URL">
+                </div>
+            `).join('')}
+        </div>
+    `;
+}
+
+function collectServiceSettingsFromUI() {
+    const rows = [...document.querySelectorAll('#serviceSettingsContent .service-setting-row')];
+    return rows.map((row, index) => {
+        const baseInput = row.querySelector('input[data-key="base_price"]');
+        const imageInput = row.querySelector('input[data-key="image_url"]');
+        return {
+            ...serviceSettingsData[index],
+            base_price: parseFloat(baseInput?.value || '0') || 0,
+            image_url: (imageInput?.value || '').trim()
+        };
+    });
+}
+
+function saveServiceSettings() {
+    const payload = collectServiceSettingsFromUI();
+    fetch('api/update-service-settings.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ services: payload })
+    })
+        .then(response => response.json())
+        .then(data => {
+            if (!data.success) {
+                Toast.error(data.message || 'Failed to save service settings', 'Error');
+                return;
+            }
+            serviceSettingsData = data.data || payload;
+            renderServiceSettings();
+            Toast.success('Service settings saved successfully', 'Success');
+        })
+        .catch((error) => {
+            console.error('Error saving service settings:', error);
+            Toast.error('Error saving service settings', 'Error');
+        });
+}
+
+// ==========================================
 // UTILITY FUNCTIONS
 // ==========================================
 function getStatusClass(status) {
@@ -1121,5 +1209,6 @@ window.handlePortfolioUpload = handlePortfolioUpload;
 window.previewPortfolioImage = previewPortfolioImage;
 window.deletePortfolioItem = deletePortfolioItem;
 window.viewPortfolioItem = viewPortfolioItem;
+window.saveServiceSettings = saveServiceSettings;
 window.closeOrderModal = closeOrderModal;
 

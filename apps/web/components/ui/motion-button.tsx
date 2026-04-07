@@ -1,10 +1,12 @@
 "use client";
 
 import { motion } from "framer-motion";
-import type { ButtonHTMLAttributes } from "react";
+import type { HTMLMotionProps } from "framer-motion";
+import type { ReactNode } from "react";
 import { Spinner } from "@/components/ui/spinner";
 
-type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
+type Props = Omit<HTMLMotionProps<"button">, "children"> & {
+  children?: ReactNode;
   loading?: boolean;
   variant?: "primary" | "danger";
 };

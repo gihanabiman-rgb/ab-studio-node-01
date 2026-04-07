@@ -1,8 +1,14 @@
 import type { NextAuthConfig } from "next-auth";
 
+
+
+
+
 const ADMIN_ROLES = new Set(["SUPER_ADMIN", "ADMIN"] as const);
 
-const authConfig = {
+const authConfig: NextAuthConfig = {
+  // Keep providers empty in the shared config; concrete providers are set in `auth.ts`.
+  providers: [],
   pages: {
     signIn: "/login",
   },
@@ -32,6 +38,6 @@ const authConfig = {
     },
   },
   trustHost: true,
-} satisfies NextAuthConfig;
+};
 
 export default authConfig;

@@ -14,6 +14,7 @@ let currentReviewIndex = 0;
 let reviewInterval;
 let selectedOrderService = 'Custom Design';
 let selectedOrderPrice = 1000;
+let serviceSettingsByName = {};
 
 const serviceBasePrices = {
     'Logo & Branding': 2500,
@@ -58,6 +59,15 @@ document.addEventListener('DOMContentLoaded', function() {
     // Initialize contact form
     initContactForm();
     
+    // Initialize dynamic order pricing logic
+    initOrderPricing();
+
+    // Initialize high-quality preview interface for popular services
+    initPortfolioPreview();
+
+    // Initialize remote service settings (price/photo overrides from admin)
+    loadServiceSettings();
+
     // Initialize lazy loading
     initLazyLoading();
     
@@ -392,11 +402,58 @@ function showPortfolio(serviceName) {
 }
 
 function resolveServicePrice(serviceName) {
+    const remotePrice = serviceSettingsByName[serviceName]?.basePrice;
+    if (Number(remotePrice) > 0) return Number(remotePrice);
     return serviceBasePrices[serviceName] ?? serviceBasePrices['Custom Design'];
 }
 
 function formatLKR(amount) {
     return 'LKR ' + Number(amount || 0).toLocaleString();
+}
+
+function calculateDynamicPrice(designSize, fileFormat, defaultBasePrice = 750) {
+    const normalizedSize = String(designSize || '').trim().toUpperCase();
+    const normalizedFormat = String(fileFormat || '').trim().toUpperCase();
+
+    const sizeBasePrice = normalizedSize === 'A3' ? 1000 : 750;
+    let numericPrice = sizeBasePrice || defaultBasePrice;
+    let displayPrice = formatLKR(numericPrice);
+
+    if (normalizedFormat === 'PSD') {
+        numericPrice = 1300;
+        displayPrice = formatLKR(numericPrice);
+    } else if (normalizedFormat === 'WEB') {
+        numericPrice = 15000;
+        displayPrice = 'LKR 15,000 Up';
+    } else if (normalizedFormat === 'PDF' || normalizedFormat === 'PNG') {
+        numericPrice = sizeBasePrice || defaultBasePrice;
+        displayPrice = formatLKR(numericPrice);
+    }
+
+    return {
+        numericPrice,
+        displayPrice
+    };
+}
+
+function updateOrderPriceUI() {
+    const selectedPriceInput = document.getElementById('selectedPrice');
+    const designSizeInput = document.getElementById('designSize');
+    const fileFormatInput = document.getElementById('fileFormat');
+    if (!selectedPriceInput || !designSizeInput || !fileFormatInput) return;
+
+    const dynamicPrice = calculateDynamicPrice(designSizeInput.value, fileFormatInput.value, selectedOrderPrice);
+    selectedOrderPrice = dynamicPrice.numericPrice;
+    selectedPriceInput.value = dynamicPrice.displayPrice;
+}
+
+function initOrderPricing() {
+    const designSizeInput = document.getElementById('designSize');
+    const fileFormatInput = document.getElementById('fileFormat');
+    if (!designSizeInput || !fileFormatInput) return;
+
+    designSizeInput.addEventListener('input', updateOrderPriceUI);
+    fileFormatInput.addEventListener('change', updateOrderPriceUI);
 }
 
 function showOrderForm(serviceName = 'Custom Design', price = null) {
@@ -415,6 +472,8 @@ function showOrderForm(serviceName = 'Custom Design', price = null) {
     if (selectedPriceInput) {
         selectedPriceInput.value = formatLKR(selectedOrderPrice);
     }
+
+    updateOrderPriceUI();
 
     if (orderForm) orderForm.style.display = 'block';
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -478,8 +537,131 @@ function generatePortfolioItems(serviceName) {
                 <h3>${item.title}</h3>
                 <p>${item.desc}</p>
             </div>
+            <div class="portfolio-actions">
+                <button type="button" class="portfolio-buy-btn" onclick="showOrderForm('${serviceName}', resolveServicePrice('${serviceName}'))">
+                    Buy Now
+                </button>
+                <button type="button" class="portfolio-cart-btn" onclick="addToCart('${serviceName}', '${item.title}')">
+                    <i class="fas fa-cart-plus"></i>
+                </button>
+            </div>
         </div>
     `).join('');
+}
+
+function initPortfolioPreview() {
+    const modal = document.getElementById('portfolioPreviewModal');
+    if (!modal) return;
+
+    document.addEventListener('click', (event) => {
+        const card = event.target.closest('.services .card');
+        if (!card) return;
+
+        event.preventDefault();
+        event.stopPropagation();
+        const title = card.querySelector('h3')?.textContent?.trim() || 'Design Preview';
+        const image = card.querySelector('img')?.getAttribute('src') || '';
+        const description = card.querySelector('p')?.textContent?.trim() || '';
+        const price = resolveServicePrice(title);
+        openPortfolioPreview({ title, image, description, price });
+    });
+}
+
+function openPortfolioPreview(data) {
+    const modal = document.getElementById('portfolioPreviewModal');
+    if (!modal) return;
+
+    const titleEl = document.getElementById('previewTitle');
+    const descEl = document.getElementById('previewDescription');
+    const imgEl = document.getElementById('previewImage');
+    const priceEl = document.getElementById('previewPrice');
+    const buyBtn = document.getElementById('previewBuyNow');
+    const cartBtn = document.getElementById('previewCartBtn');
+
+    if (titleEl) titleEl.textContent = data.title;
+    if (descEl) descEl.textContent = data.description || 'Premium quality design preview';
+    if (imgEl) imgEl.src = data.image;
+    if (imgEl) imgEl.alt = data.title;
+    if (priceEl) priceEl.textContent = formatLKR(data.price);
+
+    if (buyBtn) {
+        buyBtn.onclick = () => {
+            closePortfolioPreview();
+            window.location.href = `checkout.php?service=${encodeURIComponent(data.title)}&price=${encodeURIComponent(data.price)}`;
+        };
+    }
+    if (cartBtn) {
+        cartBtn.onclick = () => addToCart(data.title, data.title);
+    }
+
+    modal.classList.add('active');
+    document.body.classList.add('modal-open');
+    if (window.gsap) {
+        gsap.fromTo('.preview-card', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: 'power3.out' });
+    }
+}
+
+function closePortfolioPreview() {
+    const modal = document.getElementById('portfolioPreviewModal');
+    if (!modal) return;
+    modal.classList.remove('active');
+    document.body.classList.remove('modal-open');
+}
+
+function addToCart(serviceName, itemTitle) {
+    try {
+        const cart = JSON.parse(localStorage.getItem('ab_cart') || '[]');
+        cart.push({
+            service: serviceName,
+            item: itemTitle,
+            price: resolveServicePrice(serviceName),
+            addedAt: Date.now()
+        });
+        localStorage.setItem('ab_cart', JSON.stringify(cart));
+        if (typeof Toast !== 'undefined') {
+            Toast.success('Added to cart', 'Success');
+        }
+    } catch (error) {
+        console.error('Cart error:', error);
+    }
+}
+
+async function loadServiceSettings() {
+    try {
+        const response = await fetch('api/get-service-settings.php');
+        const data = await response.json();
+        if (!data.success || !Array.isArray(data.data)) return;
+
+        serviceSettingsByName = {};
+        data.data.forEach((item) => {
+            if (!item?.name) return;
+            serviceSettingsByName[item.name] = item;
+            if (Number(item.base_price) > 0) {
+                const amount = Number(item.base_price);
+                serviceBasePrices[item.name] = amount;
+                const cardPrice = document.querySelector(`.services .card[data-service="${item.name}"] .price`);
+                if (cardPrice) {
+                    cardPrice.textContent = item.name === 'Web Design' ? `LKR ${amount.toLocaleString()} Up` : `LKR ${amount.toLocaleString()} Up`;
+                }
+                const serviceItem = servicesData.find((service) => service.name === item.name);
+                if (serviceItem) {
+                    serviceItem.price = `LKR ${amount.toLocaleString()} Up`;
+                }
+            }
+            if (item.image_url) {
+                const serviceCardImage = document.querySelector(`.services .card[data-service="${item.name}"] img`);
+                if (serviceCardImage) {
+                    serviceCardImage.src = item.image_url;
+                }
+                const serviceItem = servicesData.find((service) => service.name === item.name);
+                if (serviceItem) {
+                    serviceItem.image = item.image_url;
+                }
+            }
+        });
+    } catch (error) {
+        console.warn('Service settings unavailable:', error);
+    }
 }
 
 function searchServices() {
@@ -713,10 +895,11 @@ function processOrder(e) {
     const selectedServiceInput = document.getElementById('selectedService');
     const selectedPriceInput = document.getElementById('selectedPrice');
     const serviceName = (selectedServiceInput?.value?.trim() || selectedOrderService || 'Custom Design').trim();
-    const resolvedPrice = selectedOrderPrice > 0 ? selectedOrderPrice : resolveServicePrice(serviceName);
+    const dynamicPrice = calculateDynamicPrice(designSize, fileFormat, selectedOrderPrice > 0 ? selectedOrderPrice : resolveServicePrice(serviceName));
+    const resolvedPrice = dynamicPrice.numericPrice;
 
     if (selectedPriceInput) {
-        selectedPriceInput.value = formatLKR(resolvedPrice);
+        selectedPriceInput.value = dynamicPrice.displayPrice;
     }
 
     const orderData = {
@@ -1009,4 +1192,6 @@ window.prevReview = prevReview;
 window.processOrder = processOrder;
 window.toggleMobileMenu = toggleMobileMenu;
 window.trackOrder = trackOrder;
+window.closePortfolioPreview = closePortfolioPreview;
+window.addToCart = addToCart;
 

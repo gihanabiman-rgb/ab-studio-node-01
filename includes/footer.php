@@ -97,6 +97,7 @@ if (!function_exists('assetUrl')) {
     </script>
 
     <?php if (!$hideSiteChrome): ?>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
     <!-- Main JavaScript -->
     <script src="<?php echo htmlspecialchars(assetUrl('js/main.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
     <?php endif; ?>

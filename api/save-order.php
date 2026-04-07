@@ -118,12 +118,12 @@ function sanitizeInput($input) {
 }
 
 function isValidOrderId($orderId) {
-    return (bool) preg_match('/^AB-\d{8}-[A-Z0-9]{6}$/', $orderId);
+    return (bool) preg_match('/^[A-Z0-9]{5}$/', $orderId);
 }
 
 function generateUniqueOrderId() {
     do {
-        $candidate = 'AB-' . date('Ymd') . '-' . strtoupper(substr(uniqid(), -6));
+        $candidate = strtoupper(substr(bin2hex(random_bytes(4)), 0, 5));
         $exists = fetchOne("SELECT id FROM orders WHERE order_id = ? LIMIT 1", [$candidate]);
     } while ($exists);
 

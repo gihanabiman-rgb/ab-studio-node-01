@@ -1,4 +1,5 @@
 ﻿<?php
+
 /**
  * AB Studio - Home Page
  * 
@@ -177,7 +178,7 @@ include 'includes/firebase-config.php';
         <p data-si="ඔබගේ ව්‍යාපාරයට අවශ්‍ය සියලුම ග්‍රැෆික් නිර්මාණ සේවා එකම ස්ථානයකින්" data-en="All graphic design services your business needs in one place">ඔබගේ ව්‍යාපාරයට අවශ්‍ය සියලුම ග්‍රැෆික් නිර්මාණ සේවා එකම ස්ථානයකින්</p>
     </div>
     <div class="service-grid">
-        <div class="card reveal reveal-delay-1" onclick="showPortfolio('Logo & Branding')">
+        <div class="card reveal reveal-delay-1" data-service="Logo & Branding">
             <img src="https://images.unsplash.com/photo-1626785774625-ddcddc3445e9?auto=format&fit=crop&w=500" alt="Logo">
             <div class="card-body">
                 <h3 data-si="Logo & Branding" data-en="Logo & Branding">Logo & Branding</h3>
@@ -185,7 +186,7 @@ include 'includes/firebase-config.php';
                 <span class="price">LKR 2500 Up</span>
             </div>
         </div>
-        <div class="card reveal reveal-delay-2" onclick="showPortfolio('Social Media Posts')">
+        <div class="card reveal reveal-delay-2" data-service="Social Media Posts">
             <img src="https://images.unsplash.com/photo-1611162617474-5b21e879e113?auto=format&fit=crop&w=500" alt="Social Media">
             <div class="card-body">
                 <h3 data-si="Social Media Posts" data-en="Social Media Posts">Social Media Posts</h3>
@@ -193,7 +194,7 @@ include 'includes/firebase-config.php';
                 <span class="price">LKR 1000 Up</span>
             </div>
         </div>
-        <div class="card reveal reveal-delay-3" onclick="showPortfolio('Flyers & Brochures')">
+        <div class="card reveal reveal-delay-3" data-service="Flyers & Brochures">
             <img src="https://images.unsplash.com/photo-1586717791821-3f44a563dc4c?auto=format&fit=crop&w=500" alt="Flyers">
             <div class="card-body">
                 <h3 data-si="Flyers & Brochures" data-en="Flyers & Brochures">Flyers & Brochures</h3>
@@ -201,7 +202,7 @@ include 'includes/firebase-config.php';
                 <span class="price">LKR 1500 Up</span>
             </div>
         </div>
-        <div class="card reveal reveal-delay-4" onclick="showPortfolio('Cover Pages')">
+        <div class="card reveal reveal-delay-4" data-service="Cover Pages">
             <img src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=500" alt="Cover Page">
             <div class="card-body">
                 <h3 data-si="Cover Pages" data-en="Cover Pages">Cover Pages</h3>
@@ -209,7 +210,7 @@ include 'includes/firebase-config.php';
                 <span class="price">LKR 1000 Up</span>
             </div>
         </div>
-        <div class="card reveal reveal-delay-5" onclick="showPortfolio('Web Design')">
+        <div class="card reveal reveal-delay-5" data-service="Web Design">
             <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=500" alt="Web Design">
             <div class="card-body">
                 <h3 data-si="Web Design" data-en="Web Design">Web Design</h3>
@@ -223,6 +224,32 @@ include 'includes/firebase-config.php';
         <button class="submit-btn" onclick="showServicesPage()" data-si="View All Services" data-en="View All Services">View All Services</button>
     </div>
 </section>
+
+<!-- Portfolio Preview Modal -->
+<div id="portfolioPreviewModal" class="portfolio-preview-modal" aria-hidden="true">
+    <div class="preview-backdrop" onclick="closePortfolioPreview()"></div>
+    <div class="preview-card">
+        <button class="preview-close" type="button" onclick="closePortfolioPreview()" aria-label="Close preview">
+            <i class="fas fa-times"></i>
+        </button>
+        <div class="preview-image-wrap">
+            <img id="previewImage" src="" alt="Preview Design" loading="lazy">
+        </div>
+        <div class="preview-content">
+            <h3 id="previewTitle">Design Preview</h3>
+            <p id="previewDescription">Premium quality design preview</p>
+            <div class="preview-meta">
+                <span id="previewPrice" class="preview-price">LKR 0</span>
+            </div>
+            <div class="preview-actions">
+                <button id="previewBuyNow" type="button" class="preview-buy-btn">Buy Now</button>
+                <button id="previewCartBtn" type="button" class="preview-cart-btn" aria-label="Add to cart">
+                    <i class="fas fa-shopping-cart"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
 
 <!-- Portfolio Section -->
 <section class="portfolio-section reveal" id="portfolioSection" style="display: none;">
@@ -381,7 +408,7 @@ include 'includes/firebase-config.php';
                     <option value="PDF">PDF</option>
                     <option value="AI">AI (Source)</option>
                     <option value="PSD">PSD (Source)</option>
-                    <option value="web">Web</option>
+                    <option value="WEB">Web</option>
                 </select>
             </div>
             

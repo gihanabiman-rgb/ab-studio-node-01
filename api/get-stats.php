@@ -22,8 +22,8 @@ try {
     $ordersResult = fetchOne("SELECT COUNT(*) as total FROM orders");
     $totalOrders = $ordersResult['total'] ?? 0;
     
-    // Get total revenue
-    $revenueResult = fetchOne("SELECT SUM(price) as total FROM orders");
+    // Get total revenue from completed orders only
+    $revenueResult = fetchOne("SELECT SUM(price) as total FROM orders WHERE status = 'Completed'");
     $totalRevenue = floatval($revenueResult['total'] ?? 0);
     
     // Get pending payments

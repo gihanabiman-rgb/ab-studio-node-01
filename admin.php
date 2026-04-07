@@ -99,6 +99,11 @@ require_once 'includes/header.php';
                 </a>
             </li>
             <li>
+                <a href="javascript:void(0)" class="menu-link" data-section="servicesSection" onclick="showSection('servicesSection')">
+                    <i class="fas fa-tags"></i> Services
+                </a>
+            </li>
+            <li>
                 <a href="/" target="_blank">
                     <i class="fas fa-external-link-alt"></i> View Site
                 </a>
@@ -234,6 +239,24 @@ require_once 'includes/header.php';
                         <p>Loading portfolio...</p>
                     </div>
                 </div>
+            </div>
+        </div>
+
+        <!-- Services Settings Section -->
+        <div class="section" id="servicesSection">
+            <h2>Service Settings</h2>
+            <div class="card">
+                <h3><i class="fas fa-sliders-h"></i> Manage Service Pricing & Photos</h3>
+                <p style="color:#636e72;margin-bottom:14px;">Update service base prices and image URLs used in the frontend preview and checkout flow.</p>
+                <div id="serviceSettingsContent">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <p>Loading service settings...</p>
+                    </div>
+                </div>
+                <button class="btn btn-primary" type="button" onclick="saveServiceSettings()" style="margin-top:18px;">
+                    <i class="fas fa-save"></i> Save Service Settings
+                </button>
             </div>
         </div>
     </div>

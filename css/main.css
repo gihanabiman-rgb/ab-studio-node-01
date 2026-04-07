@@ -1149,6 +1149,175 @@ nav ul li a.active::after {
     transform: scale(1.15);
 }
 
+.portfolio-actions {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    display: flex;
+    gap: 10px;
+    z-index: 3;
+}
+
+.portfolio-buy-btn,
+.portfolio-cart-btn {
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.portfolio-buy-btn {
+    padding: 10px 16px;
+    background: var(--primary-color);
+    color: #fff;
+}
+
+.portfolio-cart-btn {
+    width: 42px;
+    height: 42px;
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+    backdrop-filter: blur(8px);
+}
+
+.portfolio-buy-btn:hover,
+.portfolio-cart-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(108, 92, 231, 0.25);
+}
+
+.portfolio-preview-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 3000;
+    display: none;
+}
+
+.portfolio-preview-modal.active {
+    display: block;
+}
+
+.preview-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(45, 52, 54, 0.74);
+    backdrop-filter: blur(8px);
+}
+
+.preview-card {
+    position: relative;
+    max-width: 980px;
+    width: calc(100% - 32px);
+    margin: 4vh auto 0;
+    border-radius: 18px;
+    background: linear-gradient(145deg, #ffffff, #f3f0ff);
+    box-shadow: 0 35px 80px rgba(0, 0, 0, 0.28);
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    overflow: hidden;
+    animation: fadeInPage 0.35s ease;
+}
+
+.preview-image-wrap {
+    background: #1f2530;
+}
+
+.preview-image-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    min-height: 460px;
+}
+
+.preview-content {
+    padding: 32px;
+}
+
+.preview-content h3 {
+    font-size: 1.8rem;
+    margin-bottom: 12px;
+}
+
+.preview-content p {
+    color: #636e72;
+    line-height: 1.7;
+}
+
+.preview-price {
+    display: inline-block;
+    margin-top: 18px;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--primary-color);
+}
+
+.preview-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.preview-buy-btn,
+.preview-cart-btn {
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.preview-buy-btn {
+    flex: 1;
+    padding: 14px 18px;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+}
+
+.preview-cart-btn {
+    width: 52px;
+    background: rgba(108, 92, 231, 0.12);
+    color: var(--primary-color);
+    font-size: 1.1rem;
+}
+
+.preview-buy-btn:hover,
+.preview-cart-btn:hover {
+    transform: translateY(-2px);
+}
+
+.preview-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.25);
+    color: #fff;
+    cursor: pointer;
+    z-index: 5;
+}
+
+body.modal-open {
+    overflow: hidden;
+}
+
+@media (max-width: 768px) {
+    .preview-card {
+        grid-template-columns: 1fr;
+    }
+
+    .preview-image-wrap img {
+        min-height: 260px;
+    }
+
+    .preview-content {
+        padding: 22px;
+    }
+}
+
 .portfolio-overlay h3{
     font-size: 1.5rem;
     margin-bottom: 10px;

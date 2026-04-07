@@ -382,6 +382,38 @@ body {
     font-size: 0.9rem;
 }
 
+.service-settings-grid {
+    display: grid;
+    gap: 12px;
+}
+
+.service-setting-row {
+    border: 1px solid #eee;
+    border-radius: 12px;
+    padding: 14px;
+    display: grid;
+    grid-template-columns: 1.2fr 180px 1.8fr;
+    gap: 10px;
+    align-items: center;
+}
+
+.service-setting-row h4 {
+    margin: 0;
+    color: var(--dark-color);
+}
+
+.service-setting-row input {
+    padding: 10px 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+
+@media (max-width: 992px) {
+    .service-setting-row {
+        grid-template-columns: 1fr;
+    }
+}
+
 /* ==========================================
    SKELETON LOADER
    ========================================== */
